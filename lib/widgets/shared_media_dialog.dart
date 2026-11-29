@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 
-enum SharedMediaAction { append, createNew, quickPdf }
+enum SharedMediaAction { append, createNew, quickPdf, saveToDisk }
 
 Future<SharedMediaAction?> showSharedMediaApplicationDialog({
   required BuildContext context,
   required int count,
+  bool isSimpleMode = false,
 }) {
   final l10n = AppLocalizations.of(context);
   final theme = Theme.of(context);
@@ -78,217 +79,101 @@ Future<SharedMediaAction?> showSharedMediaApplicationDialog({
                 ],
               ),
               const SizedBox(height: 20),
-              // Option 1: Append to current list
-              InkWell(
-                onTap: () => Navigator.pop(context, SharedMediaAction.append),
-                borderRadius: BorderRadius.circular(14),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 14,
-                  ),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: theme.colorScheme.outlineVariant.withAlpha(120),
-                    ),
-                    color: theme.colorScheme.surfaceContainerHighest.withAlpha(
-                      40,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? Colors.teal.shade900.withAlpha(120)
-                              : Colors.teal.shade50,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.playlist_add,
-                          color: isDark
-                              ? Colors.teal.shade300
-                              : Colors.teal.shade700,
-                          size: 22,
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.appendCurrentList,
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              l10n.appendCurrentListSubtitle,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: isDark
-                                    ? Colors.grey.shade400
-                                    : Colors.grey.shade600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Icon(
-                        Icons.chevron_right,
-                        color: isDark ? Colors.grey.shade400 : Colors.grey,
-                      ),
-                    ],
-                  ),
+              if (isSimpleMode) ...[
+                // Option 1: Quickly create and share the PDF (Quick PDF)
+                _SharedMediaOptionCard(
+                  title: l10n.quickPdfShareTitle,
+                  subtitle: l10n.quickPdfSimpleSubtitle,
+                  icon: Icons.bolt,
+                  borderColor: Colors.amber.shade700.withAlpha(90),
+                  backgroundColor: isDark
+                      ? Colors.amber.shade900.withAlpha(40)
+                      : Colors.amber.shade50.withAlpha(120),
+                  iconBackgroundColor: isDark
+                      ? Colors.amber.shade900.withAlpha(120)
+                      : Colors.amber.shade100,
+                  accentColor: isDark
+                      ? Colors.amber.shade300
+                      : Colors.amber.shade800,
+                  titleColor: isDark
+                      ? Colors.amber.shade200
+                      : Colors.amber.shade900,
+                  onTap: () =>
+                      Navigator.pop(context, SharedMediaAction.quickPdf),
                 ),
-              ),
-              const SizedBox(height: 10),
-              // Option 2: Create new list and insert as first element
-              InkWell(
-                onTap: () =>
-                    Navigator.pop(context, SharedMediaAction.createNew),
-                borderRadius: BorderRadius.circular(14),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 14,
+                const SizedBox(height: 10),
+                // Option 2: Convert to PDF and save to disk
+                _SharedMediaOptionCard(
+                  title: l10n.convertAndSaveTitle,
+                  subtitle: l10n.convertAndSaveSubtitle,
+                  icon: Icons.save_alt,
+                  borderColor: theme.colorScheme.primary.withAlpha(80),
+                  backgroundColor: theme.colorScheme.primaryContainer.withAlpha(
+                    50,
                   ),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: theme.colorScheme.primary.withAlpha(80),
-                    ),
-                    color: theme.colorScheme.primaryContainer.withAlpha(50),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.primaryContainer,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.post_add,
-                          color: theme.colorScheme.primary,
-                          size: 22,
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.createNewListFirst,
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                                color: theme.colorScheme.primary,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              l10n.createNewListFirstSubtitle,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: isDark
-                                    ? Colors.grey.shade400
-                                    : Colors.grey.shade600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Icon(
-                        Icons.chevron_right,
-                        color: theme.colorScheme.primary,
-                      ),
-                    ],
-                  ),
+                  iconBackgroundColor: theme.colorScheme.primaryContainer,
+                  accentColor: theme.colorScheme.primary,
+                  titleColor: theme.colorScheme.primary,
+                  onTap: () =>
+                      Navigator.pop(context, SharedMediaAction.saveToDisk),
                 ),
-              ),
-              const SizedBox(height: 10),
-              // Option 3: Quickly create and share the PDF (Quick PDF)
-              InkWell(
-                onTap: () =>
-                    Navigator.pop(context, SharedMediaAction.quickPdf),
-                borderRadius: BorderRadius.circular(14),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 14,
-                  ),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: Colors.amber.shade700.withAlpha(90),
-                    ),
-                    color: isDark
-                        ? Colors.amber.shade900.withAlpha(40)
-                        : Colors.amber.shade50.withAlpha(120),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? Colors.amber.shade900.withAlpha(120)
-                              : Colors.amber.shade100,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.bolt,
-                          color: isDark
-                              ? Colors.amber.shade300
-                              : Colors.amber.shade800,
-                          size: 22,
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.quickPdfShareTitle,
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                                color: isDark
-                                    ? Colors.amber.shade200
-                                    : Colors.amber.shade900,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              l10n.quickPdfShareSubtitle,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: isDark
-                                    ? Colors.grey.shade400
-                                    : Colors.grey.shade600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Icon(
-                        Icons.chevron_right,
-                        color: isDark
-                            ? Colors.amber.shade300
-                            : Colors.amber.shade800,
-                      ),
-                    ],
-                  ),
+              ] else ...[
+                // Option 1: Append to current list
+                _SharedMediaOptionCard(
+                  title: l10n.appendCurrentList,
+                  subtitle: l10n.appendCurrentListSubtitle,
+                  icon: Icons.playlist_add,
+                  borderColor: theme.colorScheme.outlineVariant.withAlpha(120),
+                  backgroundColor: theme.colorScheme.surfaceContainerHighest
+                      .withAlpha(40),
+                  iconBackgroundColor: isDark
+                      ? Colors.teal.shade900.withAlpha(120)
+                      : Colors.teal.shade50,
+                  accentColor: isDark
+                      ? Colors.teal.shade300
+                      : Colors.teal.shade700,
+                  chevronColor: isDark ? Colors.grey.shade400 : Colors.grey,
+                  onTap: () => Navigator.pop(context, SharedMediaAction.append),
                 ),
-              ),
+                const SizedBox(height: 10),
+                // Option 2: Create new list and insert as first element
+                _SharedMediaOptionCard(
+                  title: l10n.createNewListFirst,
+                  subtitle: l10n.createNewListFirstSubtitle,
+                  icon: Icons.post_add,
+                  borderColor: theme.colorScheme.primary.withAlpha(80),
+                  backgroundColor: theme.colorScheme.primaryContainer.withAlpha(
+                    50,
+                  ),
+                  iconBackgroundColor: theme.colorScheme.primaryContainer,
+                  accentColor: theme.colorScheme.primary,
+                  titleColor: theme.colorScheme.primary,
+                  onTap: () =>
+                      Navigator.pop(context, SharedMediaAction.createNew),
+                ),
+                const SizedBox(height: 10),
+                // Option 3: Quickly create and share the PDF (Quick PDF)
+                _SharedMediaOptionCard(
+                  title: l10n.quickPdfShareTitle,
+                  subtitle: l10n.quickPdfShareSubtitle,
+                  icon: Icons.bolt,
+                  borderColor: Colors.amber.shade700.withAlpha(90),
+                  backgroundColor: isDark
+                      ? Colors.amber.shade900.withAlpha(40)
+                      : Colors.amber.shade50.withAlpha(120),
+                  iconBackgroundColor: isDark
+                      ? Colors.amber.shade900.withAlpha(120)
+                      : Colors.amber.shade100,
+                  accentColor: isDark
+                      ? Colors.amber.shade300
+                      : Colors.amber.shade800,
+                  titleColor: isDark
+                      ? Colors.amber.shade200
+                      : Colors.amber.shade900,
+                  onTap: () =>
+                      Navigator.pop(context, SharedMediaAction.quickPdf),
+                ),
+              ],
               const SizedBox(height: 12),
               SizedBox(
                 width: double.infinity,
@@ -311,4 +196,86 @@ Future<SharedMediaAction?> showSharedMediaApplicationDialog({
       ),
     ),
   );
+}
+
+class _SharedMediaOptionCard extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color borderColor;
+  final Color backgroundColor;
+  final Color iconBackgroundColor;
+  final Color accentColor;
+  final Color? titleColor;
+  final Color? chevronColor;
+  final VoidCallback onTap;
+
+  const _SharedMediaOptionCard({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.borderColor,
+    required this.backgroundColor,
+    required this.iconBackgroundColor,
+    required this.accentColor,
+    this.titleColor,
+    this.chevronColor,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: borderColor),
+          color: backgroundColor,
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: iconBackgroundColor,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: accentColor, size: 22),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: titleColor,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: isDark
+                          ? Colors.grey.shade400
+                          : Colors.grey.shade600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right, color: chevronColor ?? accentColor),
+          ],
+        ),
+      ),
+    );
+  }
 }

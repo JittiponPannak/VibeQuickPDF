@@ -42,12 +42,15 @@ class AppLocalizations {
       isThai ? 'เปลี่ยนเป็นโหมดสว่าง' : 'Switch to Light Mode';
   String get themeDark => isThai ? 'เปลี่ยนเป็นโหมดมืด' : 'Switch to Dark Mode';
   String get themeSystem => isThai ? 'ตามระบบ' : 'System Default';
+  String get simpleMode => isThai ? 'โหมดใช้งานง่าย' : 'Simple Mode';
 
   // Home Screen
   String get emptyPdfListMessage => isThai
       ? 'ยังไม่มี PDF ที่สร้างขึ้น\nแตะที่ปุ่มด้านล่างเพื่อสร้างใหม่!'
       : 'No PDFs created yet\nTap the button below to create one!';
   String get createPdf => isThai ? 'สร้าง PDF' : 'Create PDF';
+  String get simpleCreatePdf =>
+      isThai ? 'เลือกรูปภาพเป็น PDF' : 'Select Images to PDF';
   String get importPdfFromFile =>
       isThai ? 'นำเข้า PDF จากไฟล์' : 'Import PDF From File';
   String get importedBadge => isThai ? 'นำเข้า' : 'Imported';
@@ -212,6 +215,14 @@ class AppLocalizations {
   String get quickPdfShareSubtitle => isThai
       ? 'แปลงเป็น PDF และเปิดหน้าต่างแชร์ทันทีโดยไม่ต้องเข้าหน้าแก้ไข'
       : 'Create and share PDF immediately without opening the editor';
+  String get quickPdfSimpleSubtitle => isThai
+      ? 'แปลงเป็น PDF และเปิดหน้าต่างแชร์ทันที'
+      : 'Make a quick PDF and share immediately';
+  String get convertAndSaveTitle =>
+      isThai ? 'แปลงเป็น PDF และบันทึก' : 'Convert to PDF & Save';
+  String get convertAndSaveSubtitle => isThai
+      ? 'แปลงรูปภาพที่ได้รับเป็น PDF และบันทึกลงในเครื่อง'
+      : 'Convert received images to PDF and save to device';
   String get replaceExisting => isThai ? 'แทนที่รูปเดิม' : 'Replace existing';
   String get appendToEnd => isThai ? 'เพิ่มต่อท้าย' : 'Append to list';
 

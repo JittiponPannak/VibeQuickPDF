@@ -48,6 +48,7 @@ class FileService {
   static const MethodChannel _storageChannel =
       MethodChannel('com.jittiponpannak.vibe_quick_pdf/storage');
   static const String _registryFileName = 'vibe_pdf_registry.json';
+  static const String _settingsFileName = 'vibe_settings.json';
   static const String _documentsSubfolder = 'VibeQuickPDF';
   static const String _legacySubfolder = 'VibePDFs';
 
@@ -62,6 +63,51 @@ class FileService {
   Future<File> get _registryFile async {
     final appDocs = await getApplicationDocumentsDirectory();
     return File(p.join(appDocs.path, _registryFileName));
+  }
+
+  Future<File> get _settingsFile async {
+    final appDocs = await getApplicationDocumentsDirectory();
+    return File(p.join(appDocs.path, _settingsFileName));
+  }
+
+  /// Loads the persisted Simple Mode preference, or `null` if not yet saved.
+  Future<bool?> loadSimpleModePreference() async {
+    try {
+      final settingsFile = await _settingsFile;
+      if (!await settingsFile.exists()) return null;
+      final raw = await settingsFile.readAsString();
+      if (raw.trim().isEmpty) return null;
+      final decoded = jsonDecode(raw);
+      if (decoded is Map && decoded['simpleMode'] is bool) {
+        return decoded['simpleMode'] as bool;
+      }
+    } catch (e) {
+      debugPrint("Error reading settings: $e");
+    }
+    return null;
+  }
+
+  /// Persists the Simple Mode preference to disk.
+  Future<void> saveSimpleModePreference(bool enabled) async {
+    try {
+      final settingsFile = await _settingsFile;
+      Map<String, dynamic> settings = {};
+      if (await settingsFile.exists()) {
+        try {
+          final raw = await settingsFile.readAsString();
+          final decoded = jsonDecode(raw);
+          if (decoded is Map) {
+            settings = Map<String, dynamic>.from(decoded);
+          }
+        } catch (_) {}
+      } else if (!await settingsFile.parent.exists()) {
+        await settingsFile.parent.create(recursive: true);
+      }
+      settings['simpleMode'] = enabled;
+      await settingsFile.writeAsString(jsonEncode(settings));
+    } catch (e) {
+      debugPrint("Error saving settings: $e");
+    }
   }
 
   Future<String> get _fallbackDocumentsPath async {

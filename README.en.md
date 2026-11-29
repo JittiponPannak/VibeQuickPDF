@@ -5,13 +5,13 @@
 </p>
 
 ![Status: Archived](https://img.shields.io/badge/status-archived%20%2F%20finished-informational)
-![Version: 1.3.2](https://img.shields.io/badge/version-1.3.2-blue)
+![Version: 1.4.0](https://img.shields.io/badge/version-1.4.0-blue)
 ![Flutter](https://img.shields.io/badge/Flutter-3.47.9-02569B?logo=flutter&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 > [ภาษาไทย](README.md) | **English**
 
-> **Project Status (Archived / Finished):** This project is considered complete at `v1.3.2` and is archived in a read-only state. No further updates or new features are planned. Feel free to browse the code, use it, or fork it under the MIT License.
+> **Project Status (Archived / Finished):** `v1.4.0` is the final major release of this project, and the repository will be archived in a read-only state. No further updates or new features are planned. Feel free to browse the code, use it, or fork it under the MIT License.
 
 A lightweight, fast Flutter app for converting images into PDF documents or ZIP archives, built for quick everyday document workflows and seamless OS share-sheet integration.
 
@@ -35,7 +35,7 @@ A lightweight, fast Flutter app for converting images into PDF documents or ZIP 
 
 My family frequently needed a fast, no-nonsense tool to turn photos into PDF files. I originally built a working app by hand without AI, and later decided to try "Vibe Coding" a personal utility app—primarily for real family use, and secondarily as a portfolio piece and open-source reference.
 
-All planned features are now complete and working reliably, so the repository is archived at `v1.3.2`.
+All planned features are now complete and working reliably, so `v1.4.0` marks the final major release before archiving the repository.
 
 ## Built with Vibe Coding
 
@@ -43,6 +43,7 @@ All planned features are now complete and working reliably, so the repository is
 | :---: | :---: |
 | v1.0.0 – v1.2.2 | Gemini 3.1 Pro |
 | v1.3.0 – v1.3.2 | Gemini 3.8 Flash |
+| v1.4.0 | Gemini 4 Hydrogen |
 
 ## Screenshots
 
@@ -53,6 +54,7 @@ All planned features are now complete and working reliably, so the repository is
 
 ## Features
 
+- **Simple Mode**: Toggleable from the `...` menu on the Home screen. Removes unnecessary options so you can convert images directly to PDF by selecting them, and when receiving shared images from other apps, asks only whether to create a Quick PDF to share instantly or convert to PDF and save to device.
 - **Fast PDF & ZIP Conversion**: Convert sets of images into edge-to-edge PDF pages (matched to each image's exact dimensions) or package them into sequentially numbered `.zip` archives.
 - **Quick PDF & Share**: When sharing images or archives from another app into VibeQuickPDF, convert and open the system share sheet in one tap without entering the editor.
 - **Flexible Export Modes**: Merge all selected images into a single PDF/ZIP, or split them into one output file per image.
@@ -72,7 +74,7 @@ Detailed guides and technical references are available in [`docs/`](docs/):
 - **[Architecture](docs/ARCHITECTURE.md)** — System design, data flows, private registry, and export pipelines
 - **[Android Storage & Native Bridge](docs/ANDROID_STORAGE.md)** — `MethodChannel` contract, MediaStore, SAF, deduplication, and Intent filters
 - **[Development & Build Guide](docs/DEVELOPMENT.md)** — Toolchain versions, building APKs, running tests, and known limitations
-- **[Changelog](CHANGELOG.md)** — Release history from `v1.0.0` to `v1.3.2`
+- **[Changelog](CHANGELOG.md)** — Release history from `v1.0.0` to `v1.4.0`
 
 ## Requirements
 

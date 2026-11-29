@@ -7,6 +7,9 @@ import 'screens/home_screen.dart';
 final ValueNotifier<ThemeMode> appThemeModeNotifier =
     ValueNotifier<ThemeMode>(ThemeMode.system);
 
+/// Global notifier for switching between Standard Mode and Simple Mode.
+final ValueNotifier<bool> appSimpleModeNotifier = ValueNotifier<bool>(false);
+
 void main() {
   runApp(const VibeQuickPdfApp());
 }
