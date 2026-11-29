@@ -43,6 +43,11 @@ class AppLocalizations {
   String get themeDark => isThai ? 'เปลี่ยนเป็นโหมดมืด' : 'Switch to Dark Mode';
   String get themeSystem => isThai ? 'ตามระบบ' : 'System Default';
   String get simpleMode => isThai ? 'โหมดใช้งานง่าย' : 'Simple Mode';
+  String get legacyUi => isThai ? 'ใช้หน้าตาแบบเดิม' : 'Legacy UI';
+  String get switchedToLegacyUi =>
+      isThai ? 'เปลี่ยนเป็นหน้าตาแบบเดิมแล้ว' : 'Switched to Legacy UI';
+  String get switchedToModernUi =>
+      isThai ? 'เปลี่ยนเป็นหน้าตาแบบใหม่แล้ว' : 'Switched to New Easy UI';
   String get github => 'GitHub';
   String get cannotOpenGithub =>
       isThai ? 'ไม่สามารถเปิดลิงก์ GitHub ได้' : 'Unable to open GitHub link';
@@ -51,7 +56,29 @@ class AppLocalizations {
   String get emptyPdfListMessage => isThai
       ? 'ยังไม่มี PDF ที่สร้างขึ้น\nแตะที่ปุ่มด้านล่างเพื่อสร้างใหม่!'
       : 'No PDFs created yet\nTap the button below to create one!';
+  String get startCreatingSection =>
+      isThai ? 'เริ่มสร้างเอกสารใหม่' : 'Start Creating';
+  String get takePhotoTileSubtitle =>
+      isThai ? 'เปิดกล้องถ่ายเอกสาร' : 'Open camera to scan';
+  String get pickPhotosTileSubtitle =>
+      isThai ? 'เลือกรูปภาพจากเครื่อง' : 'Choose from gallery';
+  String get importPdfShort => isThai ? 'นำเข้า PDF' : 'Import PDF';
+  String get simpleCreatePdfSubtitle => isThai
+      ? 'เลือกรูปภาพแล้วแปลงเป็น PDF ทันที'
+      : 'Pick photos to convert & save directly';
+  String yourDocumentsCount(int count) =>
+      isThai ? 'เอกสารของคุณ ($count)' : 'Your Documents ($count)';
+  String get emptyModernTitle =>
+      isThai ? 'ยังไม่มีเอกสารที่บันทึกไว้' : 'No documents saved yet';
+  String get emptyModernHint => isThai
+      ? 'แตะ "ถ่ายรูป" หรือ "เลือกจากคลัง" ด้านบนเพื่อเริ่มสร้าง'
+      : 'Tap "Camera" or "Gallery" above to start creating';
+  String get emptyModernSimpleHint => isThai
+      ? 'แตะปุ่มด้านบนเพื่อเลือกรูปภาพและสร้าง PDF ทันที'
+      : 'Tap the button above to pick images and save a PDF';
+  String get openFile => isThai ? 'เปิดดู' : 'Open';
   String get createPdf => isThai ? 'สร้าง PDF' : 'Create PDF';
+  String get createZip => isThai ? 'สร้าง ZIP' : 'Create ZIP';
   String get simpleCreatePdf =>
       isThai ? 'เลือกรูปภาพเป็น PDF' : 'Select Images to PDF';
   String get importPdfFromFile =>
@@ -173,6 +200,22 @@ class AppLocalizations {
   String get quickPdfSubtitle => isThai
       ? 'สร้างและแชร์ PDF ทันทีหลังจากเลือกรูปภาพ'
       : 'Automatically create and share PDF immediately after picking images';
+  String get combineOneFile => isThai ? 'รวมเป็น 1 ไฟล์' : '1 Combined File';
+  String get separateFiles => isThai ? 'แยกรูปละไฟล์' : 'Separate Files';
+  String outputSummary(int count, String format, bool merged) {
+    if (isThai) {
+      return merged
+          ? '$count รูป • รวม 1 ไฟล์ $format'
+          : '$count รูป • แยก $count ไฟล์ $format';
+    }
+    final photoWord = count == 1 ? 'photo' : 'photos';
+    if (merged) {
+      return '$count $photoWord • 1 $format file';
+    }
+    final fileWord = count == 1 ? 'file' : 'files';
+    return '$count $photoWord • $count $format $fileWord';
+  }
+  String get addMorePhotosTile => isThai ? 'เพิ่มรูปภาพ' : 'Add Photos';
 
   // Conversion Screen - Actions
   String get previewPdf => isThai ? 'ดูตัวอย่าง' : 'Preview';

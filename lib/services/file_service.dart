@@ -70,16 +70,16 @@ class FileService {
     return File(p.join(appDocs.path, _settingsFileName));
   }
 
-  /// Loads the persisted Simple Mode preference, or `null` if not yet saved.
-  Future<bool?> loadSimpleModePreference() async {
+  /// Loads a boolean preference from `vibe_settings.json`, or `null` if absent.
+  Future<bool?> _loadBoolSetting(String key) async {
     try {
       final settingsFile = await _settingsFile;
       if (!await settingsFile.exists()) return null;
       final raw = await settingsFile.readAsString();
       if (raw.trim().isEmpty) return null;
       final decoded = jsonDecode(raw);
-      if (decoded is Map && decoded['simpleMode'] is bool) {
-        return decoded['simpleMode'] as bool;
+      if (decoded is Map && decoded[key] is bool) {
+        return decoded[key] as bool;
       }
     } catch (e) {
       debugPrint("Error reading settings: $e");
@@ -87,8 +87,8 @@ class FileService {
     return null;
   }
 
-  /// Persists the Simple Mode preference to disk.
-  Future<void> saveSimpleModePreference(bool enabled) async {
+  /// Persists a boolean preference to `vibe_settings.json`, preserving other keys.
+  Future<void> _saveBoolSetting(String key, bool value) async {
     try {
       final settingsFile = await _settingsFile;
       Map<String, dynamic> settings = {};
@@ -103,12 +103,26 @@ class FileService {
       } else if (!await settingsFile.parent.exists()) {
         await settingsFile.parent.create(recursive: true);
       }
-      settings['simpleMode'] = enabled;
+      settings[key] = value;
       await settingsFile.writeAsString(jsonEncode(settings));
     } catch (e) {
       debugPrint("Error saving settings: $e");
     }
   }
+
+  /// Loads the persisted Simple Mode preference, or `null` if not yet saved.
+  Future<bool?> loadSimpleModePreference() => _loadBoolSetting('simpleMode');
+
+  /// Persists the Simple Mode preference to disk.
+  Future<void> saveSimpleModePreference(bool enabled) =>
+      _saveBoolSetting('simpleMode', enabled);
+
+  /// Loads the persisted Legacy UI preference, or `null` if not yet saved.
+  Future<bool?> loadLegacyUiPreference() => _loadBoolSetting('legacyUi');
+
+  /// Persists the Legacy UI preference to disk.
+  Future<void> saveLegacyUiPreference(bool enabled) =>
+      _saveBoolSetting('legacyUi', enabled);
 
   Future<String> get _fallbackDocumentsPath async {
     final directory = await getApplicationDocumentsDirectory();

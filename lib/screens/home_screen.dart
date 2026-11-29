@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_sharing_intent/flutter_sharing_intent.dart';
 import 'package:flutter_sharing_intent/model/sharing_file.dart';
@@ -11,6 +10,8 @@ import '../models/pdf_file.dart';
 import '../services/file_service.dart';
 import '../services/pdf_service.dart';
 import '../services/archive_service.dart';
+import '../widgets/home/legacy_home_view.dart';
+import '../widgets/home/modern_home_view.dart';
 import '../widgets/shared_media_dialog.dart';
 import '../main.dart';
 
@@ -20,6 +21,7 @@ class HomeScreen extends StatefulWidget {
   final FileService? fileService;
   final PdfService? pdfService;
   final Future<List<XFile>> Function()? pickImagesOverride;
+  final Future<XFile?> Function()? captureImageOverride;
   final Future<bool> Function(Uri url)? launchUrlOverride;
 
   const HomeScreen({
@@ -27,6 +29,7 @@ class HomeScreen extends StatefulWidget {
     this.fileService,
     this.pdfService,
     this.pickImagesOverride,
+    this.captureImageOverride,
     this.launchUrlOverride,
   });
 
@@ -42,6 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _isLoading = true;
   bool _isConversionScreenOpen = false;
   bool _userChangedSimpleMode = false;
+  bool _userChangedLegacyUi = false;
   String _version = '';
   late final Future<void> _simpleModeLoadFuture;
   late StreamSubscription _intentMediaStreamSubscription;
@@ -50,6 +54,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _simpleModeLoadFuture = _loadSimpleMode();
+    _loadLegacyUi();
     _loadFiles();
     _initPackageInfo();
 
@@ -88,11 +93,38 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Future<void> _loadLegacyUi() async {
+    final saved = await _fileService.loadLegacyUiPreference();
+    if (saved != null && !_userChangedLegacyUi && mounted) {
+      appLegacyUiNotifier.value = saved;
+    }
+  }
+
   void _toggleSimpleMode() {
     _userChangedSimpleMode = true;
     final nextValue = !appSimpleModeNotifier.value;
     appSimpleModeNotifier.value = nextValue;
     _fileService.saveSimpleModePreference(nextValue);
+  }
+
+  void _toggleLegacyUi() {
+    _userChangedLegacyUi = true;
+    final nextValue = !appLegacyUiNotifier.value;
+    appLegacyUiNotifier.value = nextValue;
+    _fileService.saveLegacyUiPreference(nextValue);
+    if (mounted) {
+      final l10n = AppLocalizations.of(context);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              nextValue ? l10n.switchedToLegacyUi : l10n.switchedToModernUi,
+            ),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+    }
   }
 
   static final Uri _githubUri = Uri.parse(
@@ -168,6 +200,7 @@ class _HomeScreenState extends State<HomeScreen> {
       context: context,
       count: xFiles.length,
       isSimpleMode: appSimpleModeNotifier.value,
+      isLegacyUi: appLegacyUiNotifier.value,
     );
 
     if (!mounted || action == null) return;
@@ -303,6 +336,72 @@ class _HomeScreenState extends State<HomeScreen> {
           SnackBar(content: Text(l10n.cannotPickImages(e))),
         );
       }
+    }
+  }
+
+  Future<void> _openConversionScreen({List<XFile>? initialImages}) async {
+    _isConversionScreenOpen = true;
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ConversionScreen(initialImages: initialImages),
+      ),
+    );
+    _isConversionScreenOpen = false;
+    if (result == true) {
+      _loadFiles();
+    }
+  }
+
+  Future<void> _launchFromCamera() async {
+    final l10n = AppLocalizations.of(context);
+    try {
+      final XFile? image = widget.captureImageOverride != null
+          ? await widget.captureImageOverride!()
+          : await _picker.pickImage(source: ImageSource.camera);
+      if (!mounted || image == null) return;
+      await _openConversionScreen(initialImages: [image]);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.cannotOpenCamera(e))),
+        );
+      }
+    }
+  }
+
+  Future<void> _launchFromGallery() async {
+    final l10n = AppLocalizations.of(context);
+    try {
+      final List<XFile> images = widget.pickImagesOverride != null
+          ? await widget.pickImagesOverride!()
+          : await _picker.pickMultiImage();
+      if (!mounted || images.isEmpty) return;
+      await _openConversionScreen(initialImages: images);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.cannotPickImages(e))),
+        );
+      }
+    }
+  }
+
+  Future<void> _shareFile(PdfFile file) async {
+    final l10n = AppLocalizations.of(context);
+    final success = await _fileService.sharePdf(
+      file.path,
+      shareText: l10n.shareWatermark,
+      fileName: file.name,
+    );
+    if (!success && mounted) {
+      _showRetryShareDialog(
+        () => _fileService.sharePdf(
+          file.path,
+          shareText: l10n.shareWatermark,
+          fileName: file.name,
+        ),
+      );
     }
   }
 
@@ -462,359 +561,217 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget _buildOverflowMenu(
+    BuildContext context,
+    AppLocalizations l10n,
+    bool isSimpleMode,
+    bool isLegacyUi,
+  ) {
+    return PopupMenuButton<String>(
+      icon: const Icon(Icons.more_vert),
+      tooltip: l10n.isThai ? 'ตัวเลือก' : 'Menu',
+      onSelected: (String value) {
+        if (value == 'refresh') {
+          _loadFiles();
+        } else if (value == 'import_pdf') {
+          _importPdfFromFile();
+        } else if (value == 'simple_mode') {
+          _toggleSimpleMode();
+        } else if (value == 'legacy_ui') {
+          _toggleLegacyUi();
+        } else if (value == 'theme') {
+          final isDark = Theme.of(context).brightness == Brightness.dark;
+          appThemeModeNotifier.value =
+              isDark ? ThemeMode.light : ThemeMode.dark;
+        } else if (value == 'lang_system') {
+          appLocaleNotifier.value = null;
+        } else if (value == 'lang_th') {
+          appLocaleNotifier.value = const Locale('th');
+        } else if (value == 'lang_en') {
+          appLocaleNotifier.value = const Locale('en');
+        } else if (value == 'github') {
+          _openGithub();
+        }
+      },
+      itemBuilder: (BuildContext context) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        return [
+          PopupMenuItem<String>(
+            value: 'simple_mode',
+            child: Row(
+              children: [
+                Icon(
+                  isSimpleMode ? Icons.check_box : Icons.check_box_outline_blank,
+                  size: 20,
+                  color: isSimpleMode
+                      ? Theme.of(context).colorScheme.primary
+                      : null,
+                ),
+                const SizedBox(width: 12),
+                Expanded(child: Text(l10n.simpleMode)),
+              ],
+            ),
+          ),
+          PopupMenuItem<String>(
+            value: 'legacy_ui',
+            child: Row(
+              children: [
+                Icon(
+                  isLegacyUi ? Icons.check_box : Icons.check_box_outline_blank,
+                  size: 20,
+                  color:
+                      isLegacyUi ? Theme.of(context).colorScheme.primary : null,
+                ),
+                const SizedBox(width: 12),
+                Expanded(child: Text(l10n.legacyUi)),
+              ],
+            ),
+          ),
+          const PopupMenuDivider(),
+          PopupMenuItem<String>(
+            value: 'refresh',
+            child: Row(
+              children: [
+                const Icon(Icons.refresh, size: 20),
+                const SizedBox(width: 12),
+                Expanded(child: Text(l10n.refresh)),
+              ],
+            ),
+          ),
+          if (!isSimpleMode)
+            PopupMenuItem<String>(
+              value: 'import_pdf',
+              child: Row(
+                children: [
+                  const Icon(Icons.file_open, size: 20),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(l10n.importPdfFromFile)),
+                ],
+              ),
+            ),
+          PopupMenuItem<String>(
+            value: 'theme',
+            child: Row(
+              children: [
+                Icon(
+                  isDark ? Icons.light_mode : Icons.dark_mode,
+                  size: 20,
+                  color: isDark ? Colors.amber : null,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(isDark ? l10n.themeLight : l10n.themeDark),
+                ),
+              ],
+            ),
+          ),
+          const PopupMenuDivider(),
+          PopupMenuItem<String>(
+            value: 'lang_system',
+            child: Row(
+              children: [
+                if (appLocaleNotifier.value == null)
+                  const Icon(Icons.check, size: 18)
+                else
+                  const SizedBox(width: 18),
+                const SizedBox(width: 12),
+                Expanded(child: Text(l10n.languageSystem)),
+              ],
+            ),
+          ),
+          PopupMenuItem<String>(
+            value: 'lang_th',
+            child: Row(
+              children: [
+                if (appLocaleNotifier.value?.languageCode == 'th')
+                  const Icon(Icons.check, size: 18)
+                else
+                  const SizedBox(width: 18),
+                const SizedBox(width: 12),
+                Expanded(child: Text(l10n.languageThai)),
+              ],
+            ),
+          ),
+          PopupMenuItem<String>(
+            value: 'lang_en',
+            child: Row(
+              children: [
+                if (appLocaleNotifier.value?.languageCode == 'en')
+                  const Icon(Icons.check, size: 18)
+                else
+                  const SizedBox(width: 18),
+                const SizedBox(width: 12),
+                Expanded(child: Text(l10n.languageEnglish)),
+              ],
+            ),
+          ),
+          const PopupMenuDivider(),
+          PopupMenuItem<String>(
+            value: 'github',
+            child: Row(
+              children: [
+                const Icon(Icons.code, size: 20),
+                const SizedBox(width: 12),
+                Expanded(child: Text(l10n.github)),
+              ],
+            ),
+          ),
+        ];
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
     return ValueListenableBuilder<bool>(
-      valueListenable: appSimpleModeNotifier,
-      builder: (context, isSimpleMode, _) => Scaffold(
-        appBar: AppBar(
-          leading: Padding(
-            padding: const EdgeInsets.all(12.0),
-            child: Image.asset('assets/icon.png'),
-          ),
-          flexibleSpace: SafeArea(
-            bottom: false,
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    l10n.appTitle,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                  ),
-                  if (_version.isNotEmpty || isSimpleMode)
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (_version.isNotEmpty)
-                          Text(
-                            'v$_version',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.normal,
-                              color:
-                                  Theme.of(context).brightness ==
-                                      Brightness.dark
-                                  ? Colors.grey.shade400
-                                  : Colors.grey.shade600,
-                            ),
-                          ),
-                        if (_version.isNotEmpty && isSimpleMode)
-                          const SizedBox(width: 6),
-                        if (isSimpleMode)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 1,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.primaryContainer,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              l10n.simpleMode,
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                                color: Theme.of(context).colorScheme.primary,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                ],
-              ),
-            ),
-          ),
-          actionsPadding: const EdgeInsets.only(right: 4),
-          actions: [
-            PopupMenuButton<String>(
-              icon: const Icon(Icons.more_vert),
-              tooltip: l10n.isThai ? 'ตัวเลือก' : 'Menu',
-              onSelected: (String value) {
-                if (value == 'refresh') {
-                  _loadFiles();
-                } else if (value == 'import_pdf') {
-                  _importPdfFromFile();
-                } else if (value == 'simple_mode') {
-                  _toggleSimpleMode();
-                } else if (value == 'theme') {
-                  final isDark =
-                      Theme.of(context).brightness == Brightness.dark;
-                  appThemeModeNotifier.value =
-                      isDark ? ThemeMode.light : ThemeMode.dark;
-                } else if (value == 'lang_system') {
-                  appLocaleNotifier.value = null;
-                } else if (value == 'lang_th') {
-                  appLocaleNotifier.value = const Locale('th');
-                } else if (value == 'lang_en') {
-                  appLocaleNotifier.value = const Locale('en');
-                } else if (value == 'github') {
-                  _openGithub();
-                }
-              },
-              itemBuilder: (BuildContext context) {
-                final isDark = Theme.of(context).brightness == Brightness.dark;
-                return [
-                  PopupMenuItem<String>(
-                    value: 'simple_mode',
-                    child: Row(
-                      children: [
-                        Icon(
-                          isSimpleMode
-                              ? Icons.check_box
-                              : Icons.check_box_outline_blank,
-                          size: 20,
-                          color: isSimpleMode
-                              ? Theme.of(context).colorScheme.primary
-                              : null,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(child: Text(l10n.simpleMode)),
-                      ],
-                    ),
-                  ),
-                  const PopupMenuDivider(),
-                  PopupMenuItem<String>(
-                    value: 'refresh',
-                    child: Row(
-                      children: [
-                        const Icon(Icons.refresh, size: 20),
-                        const SizedBox(width: 12),
-                        Expanded(child: Text(l10n.refresh)),
-                      ],
-                    ),
-                  ),
-                  if (!isSimpleMode)
-                    PopupMenuItem<String>(
-                      value: 'import_pdf',
-                      child: Row(
-                        children: [
-                          const Icon(Icons.file_open, size: 20),
-                          const SizedBox(width: 12),
-                          Expanded(child: Text(l10n.importPdfFromFile)),
-                        ],
-                      ),
-                    ),
-                  PopupMenuItem<String>(
-                    value: 'theme',
-                    child: Row(
-                      children: [
-                        Icon(
-                          isDark ? Icons.light_mode : Icons.dark_mode,
-                          size: 20,
-                          color: isDark ? Colors.amber : null,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            isDark ? l10n.themeLight : l10n.themeDark,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const PopupMenuDivider(),
-                  PopupMenuItem<String>(
-                    value: 'lang_system',
-                    child: Row(
-                      children: [
-                        if (appLocaleNotifier.value == null)
-                          const Icon(Icons.check, size: 18)
-                        else
-                          const SizedBox(width: 18),
-                        const SizedBox(width: 12),
-                        Expanded(child: Text(l10n.languageSystem)),
-                      ],
-                    ),
-                  ),
-                  PopupMenuItem<String>(
-                    value: 'lang_th',
-                    child: Row(
-                      children: [
-                        if (appLocaleNotifier.value?.languageCode == 'th')
-                          const Icon(Icons.check, size: 18)
-                        else
-                          const SizedBox(width: 18),
-                        const SizedBox(width: 12),
-                        Expanded(child: Text(l10n.languageThai)),
-                      ],
-                    ),
-                  ),
-                  PopupMenuItem<String>(
-                    value: 'lang_en',
-                    child: Row(
-                      children: [
-                        if (appLocaleNotifier.value?.languageCode == 'en')
-                          const Icon(Icons.check, size: 18)
-                        else
-                          const SizedBox(width: 18),
-                        const SizedBox(width: 12),
-                        Expanded(child: Text(l10n.languageEnglish)),
-                      ],
-                    ),
-                  ),
-                  const PopupMenuDivider(),
-                  PopupMenuItem<String>(
-                    value: 'github',
-                    child: Row(
-                      children: [
-                        const Icon(Icons.code, size: 20),
-                        const SizedBox(width: 12),
-                        Expanded(child: Text(l10n.github)),
-                      ],
-                    ),
-                  ),
-                ];
-              },
-            ),
-          ],
-        ),
-        body: _isLoading
-            ? const Center(child: CircularProgressIndicator())
-            : _pdfFiles.isEmpty
-            ? Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.picture_as_pdf,
-                      size: 64,
-                      color: Theme.of(context).brightness == Brightness.dark
-                          ? Colors.grey.shade600
-                          : Colors.grey.shade400,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      l10n.emptyPdfListMessage,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Theme.of(context).brightness == Brightness.dark
-                            ? Colors.grey.shade400
-                            : Colors.grey.shade600,
-                        fontSize: 16,
-                      ),
-                    ),
-                  ],
-                ),
-              )
-            : ListView.builder(
-                itemCount: _pdfFiles.length,
-                itemBuilder: (context, index) {
-                  final file = _pdfFiles[index];
-                  final isZip = file.name.toLowerCase().endsWith('.zip');
-                  final subtitleParts = [
-                    DateFormat(
-                      'MMM d, yyyy HH:mm',
-                      l10n.locale.toString(),
-                    ).format(file.createdAt),
-                    _formatSize(file.size),
-                    if (file.isImported) l10n.importedBadge,
-                  ];
-                  return Card(
-                    margin: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    elevation: 2,
-                    child: ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor:
-                            isZip ? Colors.amber.shade700 : Colors.redAccent,
-                        child: Icon(
-                          isZip ? Icons.folder_zip : Icons.picture_as_pdf,
-                          color: Colors.white,
-                        ),
-                      ),
-                      title: Text(
-                        file.name,
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      subtitle: Text(subtitleParts.join(' • ')),
-                      onTap: () =>
-                          _fileService.openPdf(file.path, fileName: file.name),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            icon: const Icon(Icons.share, color: Colors.blue),
-                            tooltip: l10n.share,
-                            onPressed: () async {
-                              final success = await _fileService.sharePdf(
-                                file.path,
-                                shareText: l10n.shareWatermark,
-                                fileName: file.name,
-                              );
-                              if (!success && context.mounted) {
-                                _showRetryShareDialog(
-                                  () => _fileService.sharePdf(
-                                    file.path,
-                                    shareText: l10n.shareWatermark,
-                                    fileName: file.name,
-                                  ),
-                                );
-                              }
-                            },
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.delete, color: Colors.red),
-                            tooltip: l10n.delete,
-                            onPressed: () => _confirmDelete(file),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
-        bottomNavigationBar: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: SizedBox(
-              width: double.infinity,
-              height: 64,
-              child: ElevatedButton.icon(
-                onPressed: isSimpleMode
-                    ? _pickAndConvertSimplePdf
-                    : () async {
-                        _isConversionScreenOpen = true;
-                        final result = await Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const ConversionScreen(),
-                          ),
-                        );
-                        _isConversionScreenOpen = false;
-                        if (result == true) {
-                          _loadFiles();
-                        }
-                      },
-                icon: Icon(
-                  isSimpleMode ? Icons.add_photo_alternate : Icons.add,
-                  size: 28,
-                ),
-                label: Text(
-                  isSimpleMode ? l10n.simpleCreatePdf : l10n.createPdf,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                style: ElevatedButton.styleFrom(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
+      valueListenable: appLegacyUiNotifier,
+      builder: (context, isLegacyUi, _) => ValueListenableBuilder<bool>(
+        valueListenable: appSimpleModeNotifier,
+        builder: (context, isSimpleMode, _) {
+          final overflowMenu = _buildOverflowMenu(
+            context,
+            l10n,
+            isSimpleMode,
+            isLegacyUi,
+          );
+          if (isLegacyUi) {
+            return LegacyHomeView(
+              version: _version,
+              isSimpleMode: isSimpleMode,
+              isLoading: _isLoading,
+              pdfFiles: _pdfFiles,
+              overflowMenu: overflowMenu,
+              onSimpleSelectImages: _pickAndConvertSimplePdf,
+              onOpenConversion: () => _openConversionScreen(),
+              onOpenFile: (file) =>
+                  _fileService.openPdf(file.path, fileName: file.name),
+              onShareFile: _shareFile,
+              onDeleteFile: _confirmDelete,
+              formatSize: _formatSize,
+            );
+          }
+
+          return ModernHomeView(
+            version: _version,
+            isSimpleMode: isSimpleMode,
+            isLoading: _isLoading,
+            pdfFiles: _pdfFiles,
+            overflowMenu: overflowMenu,
+            onRefresh: _loadFiles,
+            onTakePhoto: _launchFromCamera,
+            onPickGallery: _launchFromGallery,
+            onOpenCustomStudio: () => _openConversionScreen(),
+            onImportPdf: _importPdfFromFile,
+            onSimpleSelectImages: _pickAndConvertSimplePdf,
+            onOpenFile: (file) =>
+                _fileService.openPdf(file.path, fileName: file.name),
+            onShareFile: _shareFile,
+            onDeleteFile: _confirmDelete,
+            formatSize: _formatSize,
+          );
+        },
       ),
     );
   }

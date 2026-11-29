@@ -20,6 +20,8 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
+    appLegacyUiNotifier.value = false;
+    appSimpleModeNotifier.value = false;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
           const MethodChannel('plugins.flutter.io/package_info'),
@@ -65,9 +67,10 @@ void main() {
     await tester.pumpWidget(const VibeQuickPdfApp());
     await tester.pump();
 
-    // Verify main create PDF button in Thai
+    // Verify main actions in Thai
     expect(find.text('สร้าง PDF'), findsOneWidget);
-    expect(find.byIcon(Icons.camera_alt), findsNothing);
+    expect(find.text('ถ่ายรูป'), findsOneWidget);
+    expect(find.text('เลือกจากคลัง'), findsOneWidget);
     expect(find.byIcon(Icons.bolt), findsNothing);
 
     // Switch to English
@@ -75,8 +78,10 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    // Verify main create PDF button in English
+    // Verify main actions in English
     expect(find.text('Create PDF'), findsOneWidget);
+    expect(find.text('Camera'), findsOneWidget);
+    expect(find.text('Gallery'), findsOneWidget);
   });
 
   testWidgets('ConversionScreen shows localized Save to Disk and Share buttons', (
@@ -210,17 +215,16 @@ void main() {
     );
     await tester.pump();
 
-    // Verify reorder hint and page number badges
-    expect(find.text('Press & drag to reorder pages'), findsOneWidget);
-    expect(find.text('1'), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
+    // Verify reorder controls and page number badges (2-column modern cards)
+    expect(find.text('Page 1'), findsOneWidget);
+    expect(find.text('Page 2'), findsOneWidget);
 
     // Verify Draggable items exist
     expect(find.byType(LongPressDraggable<int>), findsNWidgets(2));
     expect(find.byType(DragTarget<int>), findsNWidgets(3));
 
     // Tap on first image to open reorder modal
-    await tester.tap(find.text('1'));
+    await tester.tap(find.text('Page 1'));
     await tester.pumpAndSettle();
 
     // Verify reorder modal options appear
@@ -232,8 +236,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify modal dismissed and images still present
-    expect(find.text('1'), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
+    expect(find.text('Page 1'), findsOneWidget);
+    expect(find.text('Page 2'), findsOneWidget);
   });
 
   testWidgets('showSharedMediaApplicationDialog displays application dialog with append and create-new options', (
@@ -331,7 +335,7 @@ void main() {
     expect(chosenAction, SharedMediaAction.quickPdf);
   });
 
-  testWidgets('ConversionScreen displays Export Format dropdown above merge option and switches between PDF and ZIP', (
+  testWidgets('ConversionScreen displays segmented format toggle above merge option and switches between PDF and ZIP', (
     WidgetTester tester,
   ) async {
     final testImages = [XFile('test_image.png')];
@@ -352,24 +356,18 @@ void main() {
     await tester.pump();
 
     // Verify initial state: PDF is selected by default
-    expect(find.text('Export Format'), findsOneWidget);
-    expect(find.text('PDF'), findsWidgets);
-    expect(find.text('Merge into single PDF'), findsOneWidget);
-
-    // Open dropdown
-    await tester.tap(find.text('PDF').first);
-    await tester.pumpAndSettle();
-
-    // Verify dropdown items
-    expect(find.text('ZIP').last, findsOneWidget);
+    expect(find.text('PDF File Name'), findsOneWidget);
+    expect(find.text('PDF'), findsOneWidget);
+    expect(find.text('ZIP'), findsOneWidget);
+    expect(find.text('1 Combined File'), findsOneWidget);
 
     // Select ZIP
-    await tester.tap(find.text('ZIP').last);
+    await tester.tap(find.text('ZIP'));
     await tester.pumpAndSettle();
 
     // Verify UI dynamically updated for ZIP export
-    expect(find.text('Merge into single ZIP'), findsOneWidget);
     expect(find.text('ZIP File Name'), findsOneWidget);
+    expect(find.text('Create ZIP'), findsOneWidget);
   });
 
   testWidgets('HomeScreen has dropdown menu with refresh, theme toggle, and language choices', (
@@ -460,9 +458,12 @@ void main() {
     expect(find.byIcon(Icons.light_mode), findsNothing);
   });
 
-  testWidgets('HomeScreen title is centered on the screen regardless of actions width', (
+  testWidgets('Legacy HomeScreen title is centered on the screen regardless of actions width', (
     WidgetTester tester,
   ) async {
+    appLegacyUiNotifier.value = true;
+    addTearDown(() => appLegacyUiNotifier.value = false);
+
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 2.0; // Logical size: 400 x 800
     addTearDown(() {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
+import '../theme/app_theme.dart';
 
 enum SharedMediaAction { append, createNew, quickPdf, saveToDisk }
 
@@ -7,10 +8,12 @@ Future<SharedMediaAction?> showSharedMediaApplicationDialog({
   required BuildContext context,
   required int count,
   bool isSimpleMode = false,
+  bool isLegacyUi = false,
 }) {
   final l10n = AppLocalizations.of(context);
   final theme = Theme.of(context);
   final isDark = theme.brightness == Brightness.dark;
+  final palette = AppPalette.of(context);
 
   return showModalBottomSheet<SharedMediaAction>(
     context: context,
@@ -60,8 +63,8 @@ Future<SharedMediaAction?> showSharedMediaApplicationDialog({
                       children: [
                         Text(
                           l10n.sharedMediaTitle,
-                          style: const TextStyle(
-                            fontSize: 18,
+                          style: TextStyle(
+                            fontSize: isLegacyUi ? 18 : 19.5,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -69,8 +72,10 @@ Future<SharedMediaAction?> showSharedMediaApplicationDialog({
                         Text(
                           l10n.sharedMediaQuestion(count),
                           style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.grey.shade600,
+                            fontSize: isLegacyUi ? 13 : 14.5,
+                            color: isLegacyUi
+                                ? Colors.grey.shade600
+                                : palette.mutedText,
                           ),
                         ),
                       ],
@@ -85,6 +90,7 @@ Future<SharedMediaAction?> showSharedMediaApplicationDialog({
                   title: l10n.quickPdfShareTitle,
                   subtitle: l10n.quickPdfSimpleSubtitle,
                   icon: Icons.bolt,
+                  isLegacyUi: isLegacyUi,
                   borderColor: Colors.amber.shade700.withAlpha(90),
                   backgroundColor: isDark
                       ? Colors.amber.shade900.withAlpha(40)
@@ -101,15 +107,16 @@ Future<SharedMediaAction?> showSharedMediaApplicationDialog({
                   onTap: () =>
                       Navigator.pop(context, SharedMediaAction.quickPdf),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 // Option 2: Convert to PDF and save to disk
                 _SharedMediaOptionCard(
                   title: l10n.convertAndSaveTitle,
                   subtitle: l10n.convertAndSaveSubtitle,
                   icon: Icons.save_alt,
+                  isLegacyUi: isLegacyUi,
                   borderColor: theme.colorScheme.primary.withAlpha(80),
                   backgroundColor: theme.colorScheme.primaryContainer.withAlpha(
-                    50,
+                    isLegacyUi ? 50 : 120,
                   ),
                   iconBackgroundColor: theme.colorScheme.primaryContainer,
                   accentColor: theme.colorScheme.primary,
@@ -123,27 +130,36 @@ Future<SharedMediaAction?> showSharedMediaApplicationDialog({
                   title: l10n.appendCurrentList,
                   subtitle: l10n.appendCurrentListSubtitle,
                   icon: Icons.playlist_add,
-                  borderColor: theme.colorScheme.outlineVariant.withAlpha(120),
-                  backgroundColor: theme.colorScheme.surfaceContainerHighest
-                      .withAlpha(40),
-                  iconBackgroundColor: isDark
-                      ? Colors.teal.shade900.withAlpha(120)
-                      : Colors.teal.shade50,
-                  accentColor: isDark
-                      ? Colors.teal.shade300
-                      : Colors.teal.shade700,
-                  chevronColor: isDark ? Colors.grey.shade400 : Colors.grey,
+                  isLegacyUi: isLegacyUi,
+                  borderColor: isLegacyUi
+                      ? theme.colorScheme.outlineVariant.withAlpha(120)
+                      : palette.cameraBorder,
+                  backgroundColor: isLegacyUi
+                      ? theme.colorScheme.surfaceContainerHighest.withAlpha(40)
+                      : palette.cameraSurface,
+                  iconBackgroundColor: isLegacyUi
+                      ? (isDark
+                          ? Colors.teal.shade900.withAlpha(120)
+                          : Colors.teal.shade50)
+                      : palette.cameraAccent,
+                  accentColor: isLegacyUi
+                      ? (isDark ? Colors.teal.shade300 : Colors.teal.shade700)
+                      : Colors.white,
+                  chevronColor: isLegacyUi
+                      ? (isDark ? Colors.grey.shade400 : Colors.grey)
+                      : palette.cameraAccent,
                   onTap: () => Navigator.pop(context, SharedMediaAction.append),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 // Option 2: Create new list and insert as first element
                 _SharedMediaOptionCard(
                   title: l10n.createNewListFirst,
                   subtitle: l10n.createNewListFirstSubtitle,
                   icon: Icons.post_add,
+                  isLegacyUi: isLegacyUi,
                   borderColor: theme.colorScheme.primary.withAlpha(80),
                   backgroundColor: theme.colorScheme.primaryContainer.withAlpha(
-                    50,
+                    isLegacyUi ? 50 : 120,
                   ),
                   iconBackgroundColor: theme.colorScheme.primaryContainer,
                   accentColor: theme.colorScheme.primary,
@@ -151,12 +167,13 @@ Future<SharedMediaAction?> showSharedMediaApplicationDialog({
                   onTap: () =>
                       Navigator.pop(context, SharedMediaAction.createNew),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 // Option 3: Quickly create and share the PDF (Quick PDF)
                 _SharedMediaOptionCard(
                   title: l10n.quickPdfShareTitle,
                   subtitle: l10n.quickPdfShareSubtitle,
                   icon: Icons.bolt,
+                  isLegacyUi: isLegacyUi,
                   borderColor: Colors.amber.shade700.withAlpha(90),
                   backgroundColor: isDark
                       ? Colors.amber.shade900.withAlpha(40)
@@ -202,6 +219,7 @@ class _SharedMediaOptionCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final IconData icon;
+  final bool isLegacyUi;
   final Color borderColor;
   final Color backgroundColor;
   final Color iconBackgroundColor;
@@ -214,6 +232,7 @@ class _SharedMediaOptionCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.icon,
+    required this.isLegacyUi,
     required this.borderColor,
     required this.backgroundColor,
     required this.iconBackgroundColor,
@@ -226,25 +245,36 @@ class _SharedMediaOptionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final palette = AppPalette.of(context);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: isLegacyUi ? 14 : 16,
+        ),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: borderColor),
+          border: Border.all(
+            color: borderColor,
+            width: isLegacyUi ? 1.0 : 1.5,
+          ),
           color: backgroundColor,
         ),
         child: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(8),
+              padding: EdgeInsets.all(isLegacyUi ? 8 : 10),
               decoration: BoxDecoration(
                 color: iconBackgroundColor,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: accentColor, size: 22),
+              child: Icon(
+                icon,
+                color: accentColor,
+                size: isLegacyUi ? 22 : 24,
+              ),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -254,7 +284,7 @@ class _SharedMediaOptionCard extends StatelessWidget {
                   Text(
                     title,
                     style: TextStyle(
-                      fontSize: 15,
+                      fontSize: isLegacyUi ? 15 : 16,
                       fontWeight: FontWeight.w600,
                       color: titleColor,
                     ),
@@ -263,10 +293,12 @@ class _SharedMediaOptionCard extends StatelessWidget {
                   Text(
                     subtitle,
                     style: TextStyle(
-                      fontSize: 12,
-                      color: isDark
-                          ? Colors.grey.shade400
-                          : Colors.grey.shade600,
+                      fontSize: isLegacyUi ? 12 : 13.5,
+                      color: isLegacyUi
+                          ? (isDark
+                              ? Colors.grey.shade400
+                              : Colors.grey.shade600)
+                          : palette.mutedText,
                     ),
                   ),
                 ],
