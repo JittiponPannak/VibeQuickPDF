@@ -51,6 +51,32 @@ class AppLocalizations {
   String get github => 'GitHub';
   String get cannotOpenGithub =>
       isThai ? 'ไม่สามารถเปิดลิงก์ GitHub ได้' : 'Unable to open GitHub link';
+  String get licenses => isThai ? 'สัญญาอนุญาต' : 'Licenses';
+  String get openSourceLicenses =>
+      isThai ? 'สัญญาอนุญาตโอเพนซอร์ส' : 'Open Source Licenses';
+  String get searchDependencies => isThai
+      ? 'ค้นหาไลบรารีหรือแพ็กเกจ...'
+      : 'Search libraries or packages...';
+  String get allLibraries => isThai ? 'ทั้งหมด' : 'All';
+  String get directDependencies => isThai ? 'ไลบรารีหลัก' : 'Direct';
+  String get directDependencyBadge => isThai ? 'ไลบรารีหลัก' : 'Direct';
+  String librariesUsedCount(int count) => isThai
+      ? 'ไลบรารีและแพ็กเกจที่ใช้งาน ($count)'
+      : 'Libraries & Dependencies ($count)';
+  String licenseEntriesCount(int count) => isThai
+      ? '$count สัญญาอนุญาต'
+      : (count == 1 ? '1 license' : '$count licenses');
+  String get noMatchingLibraries => isThai
+      ? 'ไม่พบไลบรารีที่ตรงกับการค้นหา'
+      : 'No matching libraries found';
+  String get noLicensesAvailable =>
+      isThai ? 'ไม่พบข้อมูลสัญญาอนุญาต' : 'No license information available';
+  String get failedToLoadLicenses => isThai
+      ? 'ไม่สามารถโหลดข้อมูลสัญญาอนุญาตได้'
+      : 'Failed to load licenses';
+  String get appLicenseSummary => isThai
+      ? 'เผยแพร่ภายใต้สัญญาอนุญาต MIT'
+      : 'Released under the MIT License';
 
   // Home Screen
   String get emptyPdfListMessage => isThai

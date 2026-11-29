@@ -9,15 +9,21 @@ All notable changes to **VibeQuickPDF** are documented in this file.
 
 ### Added
 
+- **Modern "Express Family-Friendly" UI/UX Overhaul**: Redesigned the Home and Conversion screens (`ModernHomeView`, `ModernConversionView`) with high-contrast semantic color tokens (`AppPalette` in `lib/theme/app_theme.dart`), 1-tap Camera/Gallery/Create PDF/Import PDF action cards on Home, pill-based `PDF`/`ZIP` and `Combined`/`Separate` selectors, 2-column photo cards with direct previous/next/delete controls, and a clearer output summary with a Save/Share dock.
+- **Legacy UI Toggle**: Added a **Legacy UI** checkbox option in the Home screen `...` overflow menu, persisted to `vibe_settings.json` (`appLegacyUiNotifier`), allowing users to switch back to the classic `LegacyHomeView` and `LegacyConversionView` layouts at any time.
 - **Simple Mode**: Added a toggleable **Simple Mode** option in the Home screen `...` overflow menu, persisted to `vibe_settings.json` across app launches.
 - **Direct Image-to-PDF Conversion**: In Simple Mode, tapping **Select Images to PDF** on the Home screen opens the image picker directly and converts selected images into a saved PDF without intermediate editor or export options.
 - **Simplified Incoming Share Flow**: When receiving shared images in Simple Mode, the shared media bottom sheet offers only **Quick PDF & Share** (convert and share immediately) and **Convert to PDF & Save** (convert and save to device storage).
-- **Simple Mode Tests**: Added `test/simple_mode_test.dart` covering Simple Mode persistence, dropdown toggling, direct image-to-PDF conversion, and simplified incoming share handling.
+- **GitHub Link in Overflow Menu**: Added a **GitHub** item in the Home screen `...` overflow menu (`url_launcher`, plus Android `<queries>` HTTPS intent visibility in `AndroidManifest.xml`) linking directly to the project repository.
+- **Open-Source Licenses Screen**: Added `LicensesScreen` (`lib/screens/licenses_screen.dart`), accessible from **Licenses** in the Home screen overflow menu, displaying the app's MIT license alongside third-party dependencies with live search and an **All** / **Direct** dependency filter.
+- **New Test Suites**: Added `test/simple_mode_test.dart`, `test/modern_ui_test.dart`, `test/legacy_ui_toggle_test.dart`, and `test/licenses_screen_test.dart`, and updated `test/widget_test.dart` for both modern and legacy flows.
 
 ### Changed
 
 - Hidden advanced options (such as *Import PDF From File*) from the Home screen overflow menu while Simple Mode is enabled.
-- Updated `README.md` and `README.en.md` for `v1.4.0` as the final major release before archiving, including `v1.4.0` (Gemini 4 Hydrogen) in the AI model usage table.
+- Updated `SharedMediaDialog` styling to align with the modern UI palette while preserving legacy styling when Legacy UI is enabled.
+- Replaced README screenshots with updated `v1.4.0` UI screenshots (`home_default.png`, `home_simple.png`, `convert.png`).
+- Updated `README.md`, `README.en.md`, and `CHANGELOG.md` for `v1.4.0` as the final major release before archiving, including `v1.4.0` (Gemini 4 Hydrogen) in the AI model usage table.
 
 ---
 

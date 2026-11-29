@@ -16,6 +16,7 @@ import '../widgets/shared_media_dialog.dart';
 import '../main.dart';
 
 import 'conversion_screen.dart';
+import 'licenses_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final FileService? fileService;
@@ -149,6 +150,15 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       }
     }
+  }
+
+  void _openLicenses() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => LicensesScreen(version: _version),
+      ),
+    );
   }
 
   Future<void> _initPackageInfo() async {
@@ -591,6 +601,8 @@ class _HomeScreenState extends State<HomeScreen> {
           appLocaleNotifier.value = const Locale('en');
         } else if (value == 'github') {
           _openGithub();
+        } else if (value == 'licenses') {
+          _openLicenses();
         }
       },
       itemBuilder: (BuildContext context) {
@@ -713,6 +725,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 const Icon(Icons.code, size: 20),
                 const SizedBox(width: 12),
                 Expanded(child: Text(l10n.github)),
+              ],
+            ),
+          ),
+          PopupMenuItem<String>(
+            value: 'licenses',
+            child: Row(
+              children: [
+                const Icon(Icons.description_outlined, size: 20),
+                const SizedBox(width: 12),
+                Expanded(child: Text(l10n.licenses)),
               ],
             ),
           ),
