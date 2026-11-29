@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:flutter_sharing_intent/flutter_sharing_intent.dart';
 import 'package:flutter_sharing_intent/model/sharing_file.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../l10n/app_localizations.dart';
 import '../models/pdf_file.dart';
 import '../services/file_service.dart';
@@ -19,12 +20,14 @@ class HomeScreen extends StatefulWidget {
   final FileService? fileService;
   final PdfService? pdfService;
   final Future<List<XFile>> Function()? pickImagesOverride;
+  final Future<bool> Function(Uri url)? launchUrlOverride;
 
   const HomeScreen({
     super.key,
     this.fileService,
     this.pdfService,
     this.pickImagesOverride,
+    this.launchUrlOverride,
   });
 
   @override
@@ -90,6 +93,30 @@ class _HomeScreenState extends State<HomeScreen> {
     final nextValue = !appSimpleModeNotifier.value;
     appSimpleModeNotifier.value = nextValue;
     _fileService.saveSimpleModePreference(nextValue);
+  }
+
+  static final Uri _githubUri = Uri.parse(
+    'https://github.com/JittiponPannak/VibeQuickPDF',
+  );
+
+  Future<void> _openGithub() async {
+    final l10n = AppLocalizations.of(context);
+    try {
+      final launched = widget.launchUrlOverride != null
+          ? await widget.launchUrlOverride!(_githubUri)
+          : await launchUrl(_githubUri, mode: LaunchMode.externalApplication);
+      if (!launched && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.cannotOpenGithub)),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.cannotOpenGithub)),
+        );
+      }
+    }
   }
 
   Future<void> _initPackageInfo() async {
@@ -528,6 +555,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   appLocaleNotifier.value = const Locale('th');
                 } else if (value == 'lang_en') {
                   appLocaleNotifier.value = const Locale('en');
+                } else if (value == 'github') {
+                  _openGithub();
                 }
               },
               itemBuilder: (BuildContext context) {
@@ -551,6 +580,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                   ),
+                  const PopupMenuDivider(),
                   PopupMenuItem<String>(
                     value: 'refresh',
                     child: Row(
@@ -627,6 +657,17 @@ class _HomeScreenState extends State<HomeScreen> {
                           const SizedBox(width: 18),
                         const SizedBox(width: 12),
                         Expanded(child: Text(l10n.languageEnglish)),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuDivider(),
+                  PopupMenuItem<String>(
+                    value: 'github',
+                    child: Row(
+                      children: [
+                        const Icon(Icons.code, size: 20),
+                        const SizedBox(width: 12),
+                        Expanded(child: Text(l10n.github)),
                       ],
                     ),
                   ),

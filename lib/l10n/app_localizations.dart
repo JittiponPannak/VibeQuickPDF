@@ -43,6 +43,9 @@ class AppLocalizations {
   String get themeDark => isThai ? 'เปลี่ยนเป็นโหมดมืด' : 'Switch to Dark Mode';
   String get themeSystem => isThai ? 'ตามระบบ' : 'System Default';
   String get simpleMode => isThai ? 'โหมดใช้งานง่าย' : 'Simple Mode';
+  String get github => 'GitHub';
+  String get cannotOpenGithub =>
+      isThai ? 'ไม่สามารถเปิดลิงก์ GitHub ได้' : 'Unable to open GitHub link';
 
   // Home Screen
   String get emptyPdfListMessage => isThai

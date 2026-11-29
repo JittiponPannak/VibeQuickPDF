@@ -337,4 +337,55 @@ void main() {
     expect(find.text('Document.pdf'), findsOneWidget);
     expect(find.text('PDF created successfully!'), findsOneWidget);
   });
+
+  testWidgets('HomeScreen menu separates Simple Mode and Refresh with a divider and links to GitHub', (
+    WidgetTester tester,
+  ) async {
+    final fakeFileService = _TestFileService();
+    Uri? launchedUri;
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        HomeScreen(
+          fileService: fakeFileService,
+          launchUrlOverride: (Uri uri) async {
+            launchedUri = uri;
+            return true;
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+
+    // Verify separator exists between Simple Mode and Refresh
+    final simpleModeY = tester.getCenter(find.text('Simple Mode')).dy;
+    final refreshY = tester.getCenter(find.text('Refresh')).dy;
+    final dividers = tester.widgetList<PopupMenuDivider>(
+      find.byType(PopupMenuDivider),
+    );
+    expect(dividers.length, greaterThanOrEqualTo(3));
+
+    final hasSeparatorBetweenSimpleModeAndRefresh = find
+        .byType(PopupMenuDivider)
+        .evaluate()
+        .any((element) {
+          final box = element.renderObject as RenderBox;
+          final y = box.localToGlobal(Offset.zero).dy + box.size.height / 2;
+          return y > simpleModeY && y < refreshY;
+        });
+    expect(hasSeparatorBetweenSimpleModeAndRefresh, isTrue);
+
+    // Tap GitHub item and verify target URL
+    expect(find.text('GitHub'), findsOneWidget);
+    await tester.tap(find.text('GitHub'));
+    await tester.pumpAndSettle();
+
+    expect(
+      launchedUri?.toString(),
+      'https://github.com/JittiponPannak/VibeQuickPDF',
+    );
+  });
 }
