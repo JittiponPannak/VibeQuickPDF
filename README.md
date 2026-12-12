@@ -1,152 +1,154 @@
-# VibeQuickPDF
-
-<p align="left">
-  <img src="assets/icon.png" alt="VibeQuickPDF Icon" width="128" height="128">
+<p align="center">
+  <img src="assets/icon.png" alt="VibeQuickPDF Icon" width="96" />
 </p>
 
-![Status: Archived](https://img.shields.io/badge/status-archived%20%2F%20finished-informational)
-![Version: 1.4.0](https://img.shields.io/badge/version-1.4.0-blue)
-![Flutter](https://img.shields.io/badge/Flutter-3.47.9-02569B?logo=flutter&logoColor=white)
-![License: MIT](https://img.shields.io/badge/license-MIT-green)
+<h1 align="center">VibeQuickPDF</h1>
 
-> **ภาษาไทย** | [English](README.en.md)
+<p align="center">
+  <strong>Fast, offline-first PDF conversion and archive workflow utility built with Flutter.</strong>
+</p>
 
-> **สถานะโปรเจกต์ (Archived / Finished):** โปรเจกต์นี้ถือว่าพัฒนาเสร็จสมบูรณ์ตามเป้าหมายแล้ว โดยเวอร์ชัน `v1.4.0` เป็นเวอร์ชันหลักสุดท้าย (Final Major Release) และรีโพซิทอรีนี้จะถูกจัดเก็บในสถานะ Archive จะไม่มีการเพิ่มฟีเจอร์ใหม่หรืออัปเดตเพิ่มเติมอีก คุณสามารถดูโค้ด นำไปใช้งานต่อ หรือ Fork ไปพัฒนาต่อได้อย่างอิสระภายใต้สัญญาอนุญาต MIT
+<p align="center">
+  <strong>English</strong> | <a href="README.th.md">ภาษาไทย</a>
+</p>
 
-แอป Flutter ขนาดเล็กและรวดเร็วสำหรับแปลงรูปภาพเป็นไฟล์ PDF หรือบีบอัดเป็นไฟล์ ZIP เน้นการใช้งานที่เรียบง่าย รวดเร็ว และรองรับการรับไฟล์แชร์จากแอปอื่นโดยตรง
+<p align="center">
+  <img src="https://img.shields.io/badge/release-v1.5.0%20(Final)-blue" alt="Final Release v1.5.0" />
+  <img src="https://img.shields.io/badge/status-archived-lightgrey" alt="Archived" />
+  <img src="https://img.shields.io/badge/framework-Flutter-02569B?logo=flutter" alt="Flutter" />
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="License" />
+</p>
 
----
-
-## สารบัญ
-
-- [เหตุจูงใจในการพัฒนา](#เหตุจูงใจในการพัฒนา)
-- [สร้างด้วยการ Vibe Code](#สร้างด้วยการ-vibe-code)
-- [รูปภาพตัวอย่าง](#รูปภาพตัวอย่าง)
-- [คุณสมบัติหลัก](#คุณสมบัติหลัก)
-- [เอกสารประกอบ (Documentation)](#เอกสารประกอบ-documentation)
-- [ความต้องการระบบ](#ความต้องการระบบ)
-- [การติดตั้งและรันโปรเจกต์](#การติดตั้งและรันโปรเจกต์)
-- [โครงสร้างโปรเจกต์](#โครงสร้างโปรเจกต์)
-- [สัญญาอนุญาต (License)](#สัญญาอนุญาต-license)
+> [!IMPORTANT]
+> **Repository Archived — Final Release: `v1.5.0`**
+>
+> `v1.5.0` is the final planned release of VibeQuickPDF prior to archiving (updated from `v1.4.0`). No further feature development is planned, though the codebase remains open for reference, forks, and local builds.
 
 ---
 
-## เหตุจูงใจในการพัฒนา
+## Overview
 
-คนในครอบครัวมีความต้องการในการทำไฟล์ PDF อยู่บ่อยครั้ง ตอนแรกผมได้เขียนแอปขึ้นมาโดยไม่ใช้ AI (จนถึงตอนนี้แอปตัวนั้นก็ยังถือว่าใช้งานได้) แต่ด้วยความที่ผมอยากลองมีประสบการณ์ Vibe-Coding แอปพลิเคชันเพื่อนำมาใช้งานส่วนตัวเป็นหลัก และใช้เป็นผลงานประกอบเรซูเม่รวมถึงแบ่งปัน Source Code เป็นรอง จึงได้ออกมาเป็นโปรเจกต์นี้ครับ
+**VibeQuickPDF** (`com.jittiponpannak.quick_vibe_pdf`) is a Flutter application focused on quick PDF creation, file previewing, archive extraction, and Android share-intent workflows. It supports both a **Modern UI** and a **Legacy UI** toggle, a streamlined **Simple Mode**, built-in light/dark theming, and bilingual localization (English and Thai).
 
-ปัจจุบันฟีเจอร์ที่ตั้งใจไว้พัฒนาครบถ้วนและใช้งานได้จริงตามเป้าหมายแล้ว จึงขอปิดจบด้วยเวอร์ชันหลักสุดท้ายที่ `v1.4.0` และเก็บโปรเจกต์นี้ไว้ในสถานะ Archive
+### Key Features
 
-## สร้างด้วยการ Vibe Code
+- **Modern & Legacy UI Modes:** Switch seamlessly between the Modern interface (`modern_home_view`, `modern_conversion_view`) and the Legacy layout (`legacy_home_view`, `legacy_conversion_view`).
+- **Simple Mode:** Streamlined home workflow for rapid, low-friction conversion tasks.
+- **File & Archive Handling:** Built-in file registry, preview support, and archive extraction (`ArchiveService` and `FileService`).
+- **Shared Media Intake:** Receive shared media directly from other apps via `SharedMediaDialog` and native Android intent handling.
+- **Android Native Storage Bridge:** Deep Android storage integration handled in `MainActivity.kt` (see [Android Storage Guide](docs/ANDROID_STORAGE.md)).
+- **Bilingual Support (EN / TH):** Full application localization via `lib/l10n/app_localizations.dart`.
+- **Theme & Transparency:** Instant light/dark theme toggle (`ThemeToggleButton`) and an in-app Open Source Licenses viewer (`LicensesScreen`).
 
-| เวอร์ชัน | โมเดล AI ที่ใช้ |
-| :---: | :---: |
-| เวอร์ชัน 1.0.0 – 1.2.2 | Gemini 3.1 Pro |
-| เวอร์ชัน 1.3.0 – 1.3.2 | Gemini 3.8 Flash |
-| เวอร์ชัน 1.4.0 | Gemini 4 Hydrogen |
+---
 
-## รูปภาพตัวอย่าง
+## Screenshots
 
-| หน้าหลัก (โหมดปกติ) | หน้าหลัก (Simple Mode) | หน้าสร้างไฟล์ PDF / ZIP |
+| Default Home | Simple Mode | Conversion View |
 | :---: | :---: | :---: |
-| ![Home Screen](assets/examples/home_default.png) | ![Home Screen (Simple Mode)](assets/examples/home_simple.png) | ![Create PDF / ZIP Screen](assets/examples/convert.png) |
+| ![Default Home](assets/examples/home_default.png) | ![Simple Mode](assets/examples/home_simple.png) | ![Conversion View](assets/examples/convert.png) |
 
-## คุณสมบัติหลัก
+---
 
-- **ดีไซน์ใหม่ที่ใช้งานง่าย & สลับกลับหน้าตาแบบเดิม (Legacy UI)**: ออกแบบหน้าจอใหม่ให้สีสันชัดเจน อ่านง่าย และเข้าถึงปุ่มกล้อง/คลังภาพ/สร้าง PDF/นำเข้า PDF ได้ในคลิกเดียว พร้อมตัวเลือก **ใช้หน้าตาแบบเดิม (Legacy UI)** ในเมนู `...` (จดจำการตั้งค่าไว้ข้ามการเปิดแอป) หากต้องการกลับไปใช้หน้าตาแบบคลาสสิก
-- **โหมดใช้งานง่าย (Simple Mode)**: เปิด/ปิดได้จากเมนู `...` บนหน้าหลัก (จดจำการตั้งค่าไว้ข้ามการเปิดแอป) เมื่อเปิดใช้งานจะตัดตัวเลือกที่ไม่จำเป็นออก ให้เลือกรูปภาพเพื่อแปลงเป็นไฟล์ PDF ได้ทันที และเมื่อรับรูปภาพที่แชร์มาจากแอปอื่น จะถามเพียงว่าจะสร้าง Quick PDF เพื่อแชร์ทันที หรือแปลงเป็น PDF แล้วบันทึกลงในเครื่อง
-- **แปลงรูปภาพเป็น PDF และ ZIP ได้อย่างรวดเร็ว**: แปลงชุดรูปภาพเป็นไฟล์ PDF (ปรับขนาดแต่ละหน้าพอดีกับขนาดภาพแบบไร้ขอบ) หรือรวมรูปภาพเป็นไฟล์ `.zip` พร้อมรันลำดับชื่อไฟล์อัตโนมัติ
-- **สร้างและแชร์ทันที (Quick PDF & Share)**: เมื่อรับรูปภาพหรือไฟล์ Archive ที่แชร์มาจากแอปอื่น สามารถเลือกแปลงเป็น PDF และเปิดหน้าต่างแชร์ได้ทันทีในคลิกเดียวโดยไม่ต้องเข้าหน้าแก้ไข
-- **ตัวเลือกการส่งออกที่ยืดหยุ่น**: เลือกรวมรูปภาพทั้งหมดเป็นไฟล์เดียว (Merge) หรือแยกสร้างทีละไฟล์ตามจำนวนภาพ (Split) ได้ทั้งรูปแบบ PDF และ ZIP
-- **บันทึกลง `Documents/VibeQuickPDF/`**: บน Android ไฟล์ที่บันทึกจะถูกจัดเก็บไว้ในโฟลเดอร์สาธารณะ `Documents/VibeQuickPDF/` (ผ่าน MediaStore บน Android 10+ และ External Storage บน Android 9 ลงไป) เพื่อให้เปิดดูจากตัวจัดการไฟล์ภายนอกได้สะดวก
-- **ระบบ Registry ส่วนตัว & นำเข้า PDF จากไฟล์**: หน้าหลักแสดงรายการไฟล์จาก Registry ส่วนตัว (`vibe_pdf_registry.json`) พร้อมเมนู **นำเข้า PDF จากไฟล์ (Import PDF From File)** บน Android ผ่าน Storage Access Framework (SAF) มีระบบตรวจสอบไฟล์ซ้ำอัตโนมัติ (ตรวจสอบทั้ง URI, MediaStore ID, พาธไฟล์ และ SHA-256) และเลือกได้ว่าเมื่อลบไฟล์ที่นำเข้าจะนำออกจากรายการเท่านั้นหรือลบไฟล์ออกจากเครื่องด้วย
-- **พรีวิว PDF ก่อนส่งออก**: สร้างไฟล์ PDF ชั่วคราวเพื่อเปิดดูตัวอย่างได้ทันที และลบไฟล์ตัวอย่างทิ้งอัตโนมัติเมื่อปิดหน้าต่างพรีวิวหรือออกจากหน้า
-- **รองรับการรับไฟล์แชร์จากแอปอื่น**: รับได้ทั้งรูปภาพเดี่ยว หลายรูป หรือไฟล์ Archive (`.zip`, `.tar`, `.tar.gz`, `.tgz`, `.gz`) พร้อมแตกเฉพาะไฟล์รูปภาพออกมาโดยอัตโนมัติ และให้เลือกได้ว่าจะต่อท้ายรายการเดิม สร้างรายการใหม่ หรือ Quick PDF & Share
-- **จัดการและจัดเรียงหน้าได้ง่าย**: เพิ่มภาพจากกล้องหรือคลังภาพ ปรับลำดับได้ทั้งจากปุ่มเลื่อนซ้าย/ขวาบนการ์ด กดค้างแล้วลากเพื่อจัดลำดับหน้า หรือแตะที่รูปเพื่อเปิดเมนูปรับตำแหน่ง (หน้าแรก / ก่อนหน้า / ถัดไป / หน้าสุดท้าย) ลบภาพรายหน้า หรือล้างรายการทั้งหมด
-- **ตรวจสอบสถานะการแชร์**: แจ้งเตือนพร้อมปุ่มลองใหม่หากการแชร์ไม่สมบูรณ์
-- **รองรับ Dark Mode, สลับภาษา, GitHub และหน้าสัญญาอนุญาต**: มีธีมสว่าง/มืด/ตามระบบ สลับภาษาไทย/อังกฤษ/ตามระบบได้ทันที พร้อมลิงก์ไปยัง GitHub และหน้าตรวจสอบสัญญาอนุญาตโอเพนซอร์สแบบค้นหาและกรองไลบรารีหลักได้ในเมนู `...`
+## Documentation
 
-## เอกสารประกอบ (Documentation)
+| Document | Purpose |
+| --- | --- |
+| [README.md](README.md) | Primary project documentation (English) |
+| [README.th.md](README.th.md) | Secondary project documentation (ภาษาไทย) |
+| [ARCHITECTURES.md](ARCHITECTURES.md) | High-level system architecture, UI parity, and platform boundaries |
+| [AGENTS.md](AGENTS.md) | Operational guide for AI coding agents and automated contributors |
+| [CHANGELOG.md](CHANGELOG.md) | Full release history through `v1.5.0` |
+| [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | End-user workflows and usage instructions |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Detailed internal architecture notes |
+| [docs/ANDROID_STORAGE.md](docs/ANDROID_STORAGE.md) | Android scoped storage, permissions, and native file bridge details |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Local development setup and build guidance |
 
-สำหรับรายละเอียดเชิงลึกทั้งการใช้งาน สถาปัตยกรรม และการพัฒนาต่อ สามารถอ่านได้จากเอกสารต่อไปนี้:
+---
 
-- **[คู่มือการใช้งาน (User Guide)](docs/USER_GUIDE.md)** — อธิบายทุกฟีเจอร์และขั้นตอนการใช้งานอย่างละเอียด
-- **[สถาปัตยกรรมระบบ (Architecture)](docs/ARCHITECTURE.md)** — โครงสร้างโค้ด, Data Flow, Private Registry และ Pipeline การสร้างไฟล์
-- **[ระบบจัดเก็บไฟล์บน Android (Android Storage & Native Bridge)](docs/ANDROID_STORAGE.md)** — รายละเอียด `MethodChannel`, MediaStore, SAF, Intent Filters และอัลกอริทึมตรวจสอบไฟล์ซ้ำ
-- **[คู่มือสำหรับนักพัฒนาและการ Build (Development & Build Guide)](docs/DEVELOPMENT.md)** — สภาพแวดล้อมการพัฒนา, การ Build APK, การรันชุดทดสอบ และข้อจำกัดที่ทราบ
-- **[ประวัติการเปลี่ยนแปลง (Changelog)](CHANGELOG.md)** — สรุปการเปลี่ยนแปลงตั้งแต่ `v1.0.0` ถึง `v1.4.0`
+## Getting Started
 
-## ความต้องการระบบ
+### Prerequisites
 
-- **Flutter SDK**: `3.47.9` (stable channel) / **Dart SDK**: `^3.11.4`
-- **Android**: JDK 17, Android Gradle Plugin `9.1.0`, Gradle `9.3.1`, Kotlin `2.4.0`
-- **แพลตฟอร์มหลัก**: Android (ฟีเจอร์ครบถ้วนรวมถึง MediaStore และ SAF PDF Import) และรองรับการรันบนแพลตฟอร์ม Flutter อื่นๆ ด้วยโหมดจัดเก็บไฟล์สำรอง
+- Flutter SDK (see `pubspec.yaml` for the pinned SDK constraint)
+- Dart SDK (bundled with Flutter)
+- Android Studio / Android SDK for Android builds (primary target)
+- Platform toolchains for Windows, macOS, Linux, iOS, or Web if building desktop/web targets
 
-## การติดตั้งและรันโปรเจกต์
-
-โคลนรีโพซิทอรีและติดตั้ง dependencies:
+### Installation & Local Run
 
 ```bash
-git clone https://github.com/JittiponPannak/VibeQuickPDF.git
-cd VibeQuickPDF
+# 1. Clone the repository
+git clone [https://github.com/jittiponpannak/vibequickpdf.git](https://github.com/jittiponpannak/vibequickpdf.git)
+cd vibequickpdf
+
+# 2. Install Flutter packages
 flutter pub get
-```
 
-รันแอปบนอุปกรณ์หรือ Emulator:
-
-```bash
+# 3. Run the application
 flutter run
 ```
 
-สร้างไฟล์ APK แยกตาม ABI (หรือดับเบิลคลิก `build.bat` บน Windows):
+### Building
 
-```bash
-flutter build apk --split-per-abi
+On Windows, you can use the included helper script:
+
+```bat
+build.bat
 ```
 
-รันชุดทดสอบ:
+Or build directly with Flutter:
 
 ```bash
+flutter build apk --release
+```
+
+---
+
+## Running Tests
+
+The repository includes unit and widget tests covering archive extraction, file registry, previews, Simple Mode, Modern/Legacy UI toggles, and the Licenses screen:
+
+```bash
+flutter analyze
 flutter test
 ```
 
-## โครงสร้างโปรเจกต์
+---
+
+## Project Structure
 
 ```text
-VibeQuickPDF/
+vibequickpdf/
+├── android/               # Android native runner & MainActivity.kt storage/intent bridge
+├── assets/                # App icons and README example screenshots
+├── docs/                  # User guide, Android storage, architecture, and dev docs
+├── ios/ linux/ macos/     # Multi-platform Flutter runner scaffolding
+├── windows/ web/          # Desktop (Windows) and Web runner scaffolding
 ├── lib/
-│   ├── main.dart                         # จุดเริ่มต้นแอป, Theme, ตัวจัดการสถานะ Simple/Legacy UI และ Localizations
-│   ├── l10n/
-│   │   └── app_localizations.dart        # ระบบข้อความสองภาษา (ไทย / อังกฤษ)
-│   ├── models/
-│   │   └── pdf_file.dart                 # โมเดลข้อมูลเมตาและสถานะการนำเข้าของไฟล์
-│   ├── screens/
-│   │   ├── home_screen.dart              # หน้าหลัก: รายการไฟล์จาก Registry, นำเข้า PDF, เมนู Simple/Legacy/ธีม/ภาษา
-│   │   ├── conversion_screen.dart        # หน้าสร้างไฟล์: ตัวควบคุมสถานะเลือก/จัดเรียงรูป, พรีวิว, ส่งออก PDF/ZIP
-│   │   └── licenses_screen.dart          # หน้าแสดงสัญญาอนุญาตแอปและไลบรารีโอเพนซอร์สพร้อมค้นหา/กรอง
-│   ├── services/
-│   │   ├── file_service.dart             # จัดการ Registry และ Settings, MediaStore/SAF bridge, แชร์/เปิด/ลบไฟล์
-│   │   ├── pdf_service.dart              # สร้างเอกสาร PDF จากรูปภาพ
-│   │   └── archive_service.dart          # แตกไฟล์รูปจาก Archive และสร้างไฟล์ ZIP
-│   ├── theme/
-│   │   └── app_theme.dart                # ชุดสี (AppPalette) และธีม Light/Dark สำหรับทั้ง Modern และ Legacy UI
-│   └── widgets/
-│       ├── home/
-│       │   ├── modern_home_view.dart     # หน้าหลักดีไซน์ใหม่ที่เน้นใช้งานง่ายและชัดเจน
-│       │   └── legacy_home_view.dart     # หน้าหลักดีไซน์เดิมสำหรับโหมด Legacy UI
-│       ├── conversion/
-│       │   ├── modern_conversion_view.dart # หน้าสร้างไฟล์ดีไซน์ใหม่ (การ์ด 2 คอลัมน์และปุ่มเลือกแบบ Pill)
-│       │   └── legacy_conversion_view.dart # หน้าสร้างไฟล์ดีไซน์เดิมสำหรับโหมด Legacy UI
-│       ├── shared_media_dialog.dart      # Bottom sheet เลือกวิธีจัดการไฟล์ที่ได้รับจากการแชร์
-│       └── theme_toggle_button.dart      # วิดเจ็ตปุ่มสลับธีมแบบมีแอนิเมชัน
-├── android/app/src/main/kotlin/com/jittiponpannak/quick_vibe_pdf/
-│   └── MainActivity.kt                   # Native Android channel สำหรับ MediaStore และ SAF
-├── test/                                 # Unit tests และ Widget tests
-├── docs/                                 # เอกสารประกอบการใช้งานและสถาปัตยกรรม
-├── assets/                               # ไอคอนแอปและรูปภาพตัวอย่าง
-└── build.bat                             # สคริปต์ช่วย Build split APK บน Windows
+│   ├── l10n/              # English & Thai localizations
+│   ├── models/            # Data models (pdf_file.dart)
+│   ├── screens/           # Home, Conversion, and Licenses screens
+│   ├── services/          # PDF, File, and Archive services
+│   ├── theme/             # Light/dark theme configuration
+│   └── widgets/           # Modern/Legacy views, shared media dialog, theme toggle
+├── test/                  # Unit & widget test suite (9 test files)
+├── ARCHITECTURES.md       # System architecture reference
+├── AGENTS.md              # AI agent & contributor instructions
+├── CHANGELOG.md           # Release history (final release: v1.5.0)
+├── README.md              # English README (default)
+└── README.th.md           # Thai README (secondary)
 ```
 
-## สัญญาอนุญาต (License)
+---
 
-โปรเจกต์นี้เผยแพร่ภายใต้สัญญาอนุญาต [MIT License](LICENSE) — © 2026 Jittipon Pannak
+## Release Status (`v1.5.0`)
+
+- **Final Release Version:** `v1.5.0` *(updated from `v1.4.0` prior to repository archiving)*
+- **Highlights:** See [CHANGELOG.md](CHANGELOG.md) for the complete list of changes included in `v1.5.0`.
+
+---
+
+## License
+
+This project is licensed under the terms specified in the [LICENSE](LICENSE) file.
