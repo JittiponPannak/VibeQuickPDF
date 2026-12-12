@@ -5,7 +5,7 @@
 <h1 align="center">VibeQuickPDF</h1>
 
 <p align="center">
-  <strong>Fast, offline-first PDF conversion and archive workflow utility built with Flutter.</strong>
+  <strong>A fast, simple Android app that turns images into a PDF, with direct sharing from other apps supported.</strong>
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@
 
 ## Overview
 
-**VibeQuickPDF** (`com.jittiponpannak.quick_vibe_pdf`) is a Flutter application focused on quick PDF creation, file previewing, archive extraction, and Android share-intent workflows. It supports both a **Modern UI** and a **Legacy UI** toggle, a streamlined **Simple Mode**, built-in light/dark theming, and bilingual localization (English and Thai).
+**VibeQuickPDF** (`com.jittiponpannak.quick_vibe_pdf`) is a Flutter application focused on quickly turning images into PDF files, alongside file previewing, archive extraction, and Android share-intent workflows. It supports both a **Modern UI** and a **Legacy UI** toggle, a streamlined **Simple Mode**, built-in light/dark theming, and bilingual localization (English and Thai).
 
 ### Key Features
 
@@ -146,6 +146,16 @@ vibequickpdf/
 
 - **Final Release Version:** `v1.5.0` *(updated from `v1.4.0` prior to repository archiving)*
 - **Highlights:** See [CHANGELOG.md](CHANGELOG.md) for the complete list of changes included in `v1.5.0`.
+
+---
+
+## Vibe-Coding with Human Reviews
+
+| Version | Model Used |
+| :---: | :---: |
+| v1.0.0 – v1.2.2 | Gemini 3.1 Pro |
+| v1.3.0 – v1.3.2 | Gemini 3.8 Flash |
+| v1.4.0 – v1.5.0 | Gemini 4 Hydrogen |
 
 ---
 
